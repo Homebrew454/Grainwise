@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!--
+ GRAINWISE (formerly Benchloader) - handloading log and ballistics workbench.
+ Version and full change history: see APP.version in js/core.js and the
+ project doc claude/benchloader-changelog.md. Keep this comment short:
+ long descriptive text here has stopped Claude from running the scripts.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Grainwise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working bench log — terse, exact, safety first.
+   IDEA: the loading data card taped above the press.
+   PICTURE: the recipe card itself — charge, published max, MAP side by side.
+   COLOUR and TYPE: graphite ground, cartridge-brass accent, primer-red for danger; Barlow Condensed stamped headings, Barlow body.
+   LAYOUT: one column on the phone, sticky tab strip, cards that open into full sheets. */
+:root{color-scheme:dark;
+ --bg:#141719;--panel:#1d2124;--panel2:#252a2e;--line:#343a3f;--ink:#eceae4;--mute:#a3a7a8;
+ --brass:#d2ad55;--brassInk:#1a1609;--red:#ef5a45;--amber:#e8a93a;--green:#4cbf7a;--blue:#6fb0d8}
+:root[data-theme=light]{color-scheme:light;
+ --bg:#f3f2ee;--panel:#ffffff;--panel2:#ecebe6;--line:#d5d3cc;--ink:#1b1d1f;--mute:#5d6164;
+ --brass:#9a7419;--brassInk:#ffffff;--red:#c8321f;--amber:#a86a00;--green:#1f8a4c;--blue:#2a6d97}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:28px;letter-spacing:.5px}h2{font-size:30px;margin:4px 0 14px}h3{font-size:21px;margin:0 0 8px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px)}
+.top h1 span{color:var(--brass)}
+.top .sp{flex:1}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,10px) 8px}
+nav a{flex:none;padding:10px 16px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
+table.dope{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}table.dope th,table.dope td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}table.dope th:first-child,table.dope td:first-child{text-align:left}table.dope th{color:var(--mute);font-weight:600;font-size:13px}
+nav a.on{background:var(--panel2);color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block}
+main{max-width:1000px;margin:0 auto;padding:18px max(4vw,14px) 90px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font:600 34px/1 "Barlow Condensed";color:var(--ink)}
+.stat span{color:var(--mute);font-size:14px}
+button.stat{display:block;width:100%;text-align:left;padding:12px;min-height:0;font:inherit;background:var(--panel)}
+button.stat:active{background:var(--panel2)}
+button.stat span::after{content:" \203A";color:var(--brass)}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.pri{background:var(--brass);border-color:var(--brass);color:var(--brassInk)}
+button.danger{color:var(--red);border-color:var(--red);background:transparent}
+button.ghost{background:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{font:16px Barlow,sans-serif;width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);margin-bottom:4px}
+label.f>span em{font-style:normal;color:var(--brass);white-space:nowrap}
+label.cb{display:flex;gap:10px;align-items:center;margin-bottom:12px;min-height:44px}
+label.cb input{width:24px;min-height:24px;height:24px}
+.fsec{font:600 19px "Barlow Condensed";color:var(--brass);margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{font-weight:600}
+.item .s{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+.tag.test{color:var(--amber)}.tag.approved{color:var(--green)}.tag.retired{color:var(--mute)}.tag.warn{color:var(--red)}.tag.ok{color:var(--green)}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;border:1px solid;font-weight:500}
+.banner.safety{border-color:var(--brass);color:var(--ink);background:color-mix(in srgb,var(--brass) 12%,transparent)}
+.banner.red{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.banner.amber{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.banner.green{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
+.muted{color:var(--mute)}.small{font-size:14px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font:700 clamp(40px,10vw,60px)/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.cmp div{background:var(--panel2);border-radius:10px;padding:10px}
+.cmp small{display:block;color:var(--mute);font-size:13px}
+.cmp b{font:600 26px/1.1 "Barlow Condensed";white-space:nowrap}
+#sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#sheet.open{display:flex}
+#gate{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;padding:18px 16px 40px}
+#gate .gin{max-width:680px;margin:0 auto}#gate h3{margin:16px 0 6px}#gate ul{padding-left:20px}#gate li{margin:6px 0}
+body.gated{overflow:hidden}
+button.hlp{min-height:30px;min-width:30px;padding:0;border-radius:50%;font-size:15px;vertical-align:middle;margin-left:6px;color:var(--brass);border-color:var(--brass);background:transparent}
+details.help summary{min-height:44px;display:flex;align-items:center;cursor:pointer}details.help .hb{padding-top:4px}details.help li{margin:5px 0}details.help ul,details.help ol{padding-left:20px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.qa button,.qa .btn{width:100%;text-decoration:none}
+.banner.bk{padding:8px 12px}.banner.bk .row{justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:8px}.banner.bk button{flex:none}
+#sheet .in{background:var(--panel);width:min(760px,100%);max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px max(4vw,16px) 28px;border:1px solid var(--line)}
+#sheet .bar{position:sticky;top:-18px;background:var(--panel);display:flex;align-items:center;gap:8px;padding:6px 0 10px;margin-top:-6px;z-index:2}
+#sheet .bar h2{flex:1;margin:0}
+@media(min-width:800px){#sheet{align-items:center}#sheet .in{border-radius:18px}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.unit{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.unit button{border:0;border-radius:0;min-height:40px;padding:0 12px;background:transparent;color:var(--mute)}
+.unit button.on{background:var(--panel2);color:var(--ink)}
+/* compact session entry */
+.cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.fig{position:relative;min-height:300px;width:100%}.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
+.cg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cf{display:block}.cf span{display:flex;justify-content:space-between;gap:4px;font-size:13px;color:var(--mute);margin-bottom:2px}.cf span em{font-style:normal;color:var(--brass)}
+.cf input,.cf select{min-height:44px;padding:8px 10px}
+.card.st{padding:12px;margin-bottom:10px}
+.sthead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.sthead b{font:600 20px "Barlow Condensed"}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px;padding:0 10px;font-size:14px;background:transparent;color:var(--mute)}
+.seg button.on{background:var(--panel2);color:var(--ink)}
+.vrow{display:flex;gap:8px;margin-top:8px}.vrow input{font-size:20px;min-height:50px}.vrow button{min-height:50px;flex:none}
+.shotrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.shot{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
+.shot button{border:0;background:transparent;min-height:40px;padding:0 8px;font-size:15px}
+.shot.ex{opacity:.55}.shot.ex button:first-child{text-decoration:line-through}
+.statline{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px;color:var(--mute)}.statline b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
+.mini{margin-top:6px}.mini>summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-size:14px;color:var(--mute)}
+.signs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;padding:4px 0 0 4px}
+.signs label.cb{margin:0;min-height:40px;font-size:14px}
+.signs[hidden]{display:none}
+label.cb.sm{min-height:40px;margin:8px 0 0;font-size:15px}
+pre.lbl{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:12px;font:14px/1.45 ui-monospace,Menlo,monospace}
+.scroll{overflow-x:auto}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}
+.doc{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px;min-height:44px;display:flex;flex-direction:column;gap:4px;text-align:left;font-weight:500;font-size:13px}
+.doc img{width:100%;height:96px;object-fit:cover;border-radius:6px;background:#fff}
+.docview{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+.docview img{display:block;max-width:none}
+.linkline{word-break:break-all}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}h2{font-size:26px}.cmp b{font-size:21px}.top h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <h1>GRAIN<span>WISE</span></h1>
+  <div class="sp"></div>
+  <div class="unit" role="group" aria-label="Units">
+   <button id="u-imp" data-act="units" data-v="imp">Imperial</button>
+   <button id="u-met" data-act="units" data-v="met">Metric</button>
+  </div>
+ </div>
+ <nav id="nav">
+  <a href="#dashboard" data-v="dashboard">Dashboard</a>
+  <a href="#recipes" data-v="recipes">Recipes</a>
+  <a href="#sessions" data-v="sessions">Sessions</a>
+  <a href="#groups" data-v="groups">Groups</a>
+  <a href="#range" data-v="range">Range day</a>
+  <a href="#dope" data-v="dope">Dope</a>
+  <a href="#inventory" data-v="inventory">Inventory</a>
+  <a href="#library" data-v="library">Components</a>
+  <a href="#data" data-v="data">Backup &amp; data <span id="navdot"></span></a>
+  <a href="#help" data-v="help">Help</a>
+ </nav>
+</header>
+<main id="main"><p class="muted">Loading…</p></main>
+<div id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="docFile" accept="image/*" hidden>
+
+<script>
+// Startup check: if the app hasn't drawn after 8 s, show which files loaded and any error, instead of sitting on "Loading…"
+window.__bl = { ok: [], bad: [], err: [] };
+window.addEventListener('error', function (e) { __bl.err.push((e.message || 'error') + (e.filename ? ' [' + String(e.filename).split('/').pop() + ':' + e.lineno + ']' : '')); }, true);
+window.addEventListener('unhandledrejection', function (e) { __bl.err.push('Promise: ' + (e.reason && e.reason.message || e.reason)); });
+setTimeout(function () { var m = document.getElementById('main'); if (!m || !/Loading/.test(m.textContent) || m.children.length !== 1) return;
+  m.innerHTML = '<div class="card"><b>Grainwise didn\'t start.</b><p class="small">Your data is safe. Screenshot this for Claude.</p><p class="small">Loaded: ' + (__bl.ok.join(', ') || 'none') + '<br>Failed: ' + (__bl.bad.join(', ') || 'none') + '<br>Errors: ' + (__bl.err.join(' | ').replace(/</g, '&lt;') || 'none') + '<br>claude runtime: ' + (window.claude ? 'yes' : 'no') + '</p></div>'; }, 8000);
+</script>
+<script src="js/core.js" onload="__bl.ok.push('core')" onerror="__bl.bad.push('core')"></script>
+<script src="js/storage.js" onload="__bl.ok.push('storage')" onerror="__bl.bad.push('storage')"></script>
+<script src="js/logic.js" onload="__bl.ok.push('logic')" onerror="__bl.bad.push('logic')"></script>
+<script src="js/backup.js" onload="__bl.ok.push('backup')" onerror="__bl.bad.push('backup')"></script>
+<script src="js/views.js" onload="__bl.ok.push('views')" onerror="__bl.bad.push('views')"></script>
+<script src="js/groups.js" onload="__bl.ok.push('groups')" onerror="__bl.bad.push('groups')"></script>
+<script src="js/sessions.js" onload="__bl.ok.push('sessions')" onerror="__bl.bad.push('sessions')"></script>
+<script src="js/chrono.js" onload="__bl.ok.push('chrono')" onerror="__bl.bad.push('chrono')"></script>
+<script src="js/inventory.js" onload="__bl.ok.push('inventory')" onerror="__bl.bad.push('inventory')"></script>
+<script src="js/brass.js" onload="__bl.ok.push('brass')" onerror="__bl.bad.push('brass')"></script>
+<script src="js/range.js" onload="__bl.ok.push('range')" onerror="__bl.bad.push('range')"></script>
+<script src="js/targets.js" onload="__bl.ok.push('targets')" onerror="__bl.bad.push('targets')"></script>
+<script src="js/extbal.js" onload="__bl.ok.push('extbal')" onerror="__bl.bad.push('extbal')"></script>
+<script src="js/dope.js" onload="__bl.ok.push('dope')" onerror="__bl.bad.push('dope')"></script>
+<script src="js/help.js" onload="__bl.ok.push('help')" onerror="__bl.bad.push('help')"></script>
+<script src="js/selftest.js" onload="__bl.ok.push('selftest')" onerror="__bl.bad.push('selftest')"></script>
+<script src="js/boot.js" onload="__bl.ok.push('boot')" onerror="__bl.bad.push('boot')"></script>
+</body>
+</html>
