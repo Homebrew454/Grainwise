@@ -122,7 +122,9 @@ details.help summary{min-height:44px;display:flex;align-items:center;cursor:poin
 .shotrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .shot{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
 .shot button{border:0;background:transparent;min-height:40px;padding:0 8px;font-size:15px}
-.shot.ex{opacity:.55}.shot.ex button:first-child{text-decoration:line-through}
+.shot .sv{display:inline-block;padding:6px 9px;font-size:15px}.shot .sv i{font-style:normal;font-size:11px;color:var(--mute);margin-right:2px}
+.spd{padding:10px 0;border-bottom:1px solid var(--line)}.spd:last-of-type{border-bottom:0}.spd .shotrow{margin-top:6px}
+.shot.ex{opacity:.55}.shot.ex .sv{text-decoration:line-through}.shot.ex button:first-child{text-decoration:line-through}
 .statline{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px;color:var(--mute)}.statline b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
 .mini{margin-top:6px}.mini>summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-size:14px;color:var(--mute)}
 .signs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;padding:4px 0 0 4px}
