@@ -3,7 +3,7 @@
 /* =================================================================
    SECTION 1 — UTILITIES
    ================================================================= */
-const APP = { name: 'Grainwise', version: '0.25.0', schema: 1, build: 'public' }; // build: 'public' (all) or 'public' (no pressure model; set by tools/build_public.py)
+const APP = { name: 'Grainwise', version: '0.25.1', schema: 1, build: 'public' }; // build: 'public' (all) or 'public' (no pressure model; set by tools/build_public.py)
 const SAFETY = 'Model estimate. Not load data. Start from published manufacturer data and work up.';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

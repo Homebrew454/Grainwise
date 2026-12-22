@@ -76,7 +76,7 @@ const HELP = [
 <li><b>Paste in firing order:</b> paste every speed from the day in the order fired (x = miss), then choose <b>round-robin</b> (one shot per card in turn, as in an OCW) or <b>consecutive</b> (all of card 1, then card 2…).</li>
 <li><b>Chronograph file:</b> import the Athlon Rangecraft .xlsx export or a CSV. Set how many <b>foulers</b> to skip first, then share the shots out round-robin or consecutive. You see a preview before anything is saved.</li>
 <li><b>Pressure signs:</b> tick "Pressure signs observed" on a card and choose what you saw (ejector swipe, heavy bolt lift, flattened or cratered primer, expanded primer pocket, case head expansion). That charge is marked <b>STOP</b>, and later plans and recipes warn at or above it. Signs always override anything a calculation says.</li>
-<li><b>Results:</b> average, ES, SD and a 90 % range for the true SD (small samples are uncertain: 5 shots can't pin SD down well). Charts show velocity against charge with flat spots, and every shot in firing order. Seating and group tests show group size per card with the best highlighted.</li>
+<li><b>Results:</b> the session page lists every speed for each card (with shot numbers), then the average, ES, SD and a 90 % range for the true SD (small samples are uncertain: 5 shots can't pin SD down well). Charts show velocity against charge with flat spots, and every shot in firing order. Seating and group tests show group size per card with the best highlighted.</li>
 <li><b>Labels and targets:</b> from a session, print box labels for each card and targets filled in with each card's details.</li>
 <li><b>Inventory:</b> the session can deduct the rounds you fired from inventory, once (it shows what was already deducted).</li>
 </ul>`],

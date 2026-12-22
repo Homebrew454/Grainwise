@@ -385,6 +385,24 @@ function shotOrderData(s) {
   shots.sort((a, b) => a.n - b.n);
   return { t, cards, shots };
 }
+// Every speed for each card, read-only, on the session page (no need to open Edit to review them)
+function speedsCard(s) {
+  const t = testTypeOf(s), fa = byId('firearms', s.firearmId), bu = sesBullet(s), cards = numberShots(s.strings);
+  if (!cards.some(st => st.mode === 'summary' || (st.shots || []).some(x => x.v != null))) return '';
+  const vtxt = v => esc(fmtN(fromSI('vel', v), 0, 2));
+  const rows = cards.map((st, i) => {
+    const j = t === 'seating' && st.cbto != null ? jumpOf(fa, bu, st.cbto) : null;
+    const head = t === 'seating' ? 'CBTO ' + (st.cbto != null ? fmtQ('len_in', st.cbto) : '?') + (j ? ' · ' + (j.jump >= 0 ? fmtQ('len_in', j.jump) + ' jump' : fmtQ('len_in', -j.jump) + ' into lands') : '')
+      : t === 'group' ? (st.notes || 'Group ' + (i + 1)) : (st.charge != null ? fmtQ('mass_gr', st.charge, 1) : 'Charge ?') + (st.cbto != null && t !== 'ocw' ? ' · CBTO ' + fmtQ('len_in', st.cbto) : '');
+    const ss = stringStats(st), stop = (st.signs || []).length;
+    const stat = ss ? '<span class="muted small">' + ss.n + ' shot' + (ss.n === 1 ? '' : 's') + ' · avg <b>' + esc(fmtN(fromSI('vel', ss.mean), 1)) + '</b>' + (ss.es != null && ss.n > 1 ? ' · ES ' + esc(fmtN(fromSI('vel', ss.es), 1)) : '') + (ss.sd != null && ss.n > 1 ? ' · SD ' + esc(fmtN(fromSI('vel', ss.sd), 1)) : '') + (st.groupSize != null ? ' · group ' + esc(fmtQf('len_in', st.groupSize)) : '') + '</span>' : '';
+    const chips = st.mode === 'summary' ? '<span class="muted small">Summary only (no single speeds entered)</span>'
+      : (st.shots || []).map(x => '<span class="shot' + (x.ex ? ' ex' : '') + '"><span class="sv">' + (x.n != null ? '<i>' + x.n + '</i> ' : '') + (x.miss ? 'no reading' : vtxt(x.v)) + '</span></span>').join('');
+    return '<div class="spd"><div class="row" style="justify-content:space-between;align-items:baseline;gap:6px"><b>' + esc(head) + '</b>' + (stop ? '<span class="tag warn" title="' + esc(st.signs.join(', ')) + '">STOP</span>' : '') + '</div>' + stat + '<div class="shotrow">' + chips + '</div></div>';
+  }).join('');
+  return '<div class="card"><h3>Speeds by ' + (t === 'seating' ? 'seating depth' : t === 'group' ? 'group' : 'charge') + ' <span class="muted small">(' + esc(unitOf('vel')) + ')</span></h3>' + rows +
+    '<p class="muted small" style="margin:6px 0 0">Small numbers are shot numbers in firing order. Struck-through shots are excluded from the statistics. Tap Edit to change any.</p></div>';
+}
 function shotOrderCard(s) {
   const d = shotOrderData(s); if (d.shots.filter(x => x.v != null).length < 2) return '';
   const what = d.t === 'seating' ? 'CBTO (' + unitOf('len_in') + ') and jump' : d.t === 'group' ? 'group' : 'charge (' + unitOf('mass_gr') + ')';
@@ -456,6 +474,7 @@ function openSession(id) {
     sessionDensityLine(s) +
     (testTypeOf(s) === 'seating' ? (fa => { const sum = fitSummary(fa, sesBullet(s)), f = fitFor(fa, sesBullet(s)); return sum ? '<p class="small" style="margin-top:-6px">' + esc(sum) + (f && f.other ? ' <span style="color:var(--amber)">jam measured with a different bullet</span>' : '') + '</p>' : '<p class="muted small" style="margin-top:-6px">Add a fit record for this bullet to the firearm (Components → Firearms) to see each card\'s jump to the lands and magazine fit.</p>'; })(byId('firearms', s.firearmId)) : '') +
     testTable(s) +
+    speedsCard(s) +
     (testTypeOf(s) === 'seating' || testTypeOf(s) === 'group' ? '' : ladderCard(pts, 'This session', { nums: true })) +
     shotOrderCard(s) +
     (s.notes ? '<div class="card">' + esc(s.notes) + '</div>' : '') +
